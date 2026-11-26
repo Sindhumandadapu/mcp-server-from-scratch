@@ -2,6 +2,9 @@
 import json
 from pathlib import Path
 
+from mcp.types import ToolAnnotations
+
+
 # Restrict all file operations to the project's resources directory.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RESOURCE_ROOT = (PROJECT_ROOT / "resources").resolve()
@@ -65,10 +68,14 @@ def _resolve_resource_file(relative_path: str) -> Path:
         resolved_path.relative_to(RESOURCE_ROOT)
 
     except FileNotFoundError:
-        raise FileNotFoundError("File not found in project resources.")
+        raise FileNotFoundError(
+            "File not found in project resources."
+        )
 
     except ValueError:
-        raise ValueError("Access outside the resources directory is not allowed.")
+        raise ValueError(
+            "Access outside the resources directory is not allowed."
+        )
 
     if not resolved_path.is_file():
         raise ValueError("The requested path is not a file.")
@@ -85,7 +92,14 @@ def _resolve_resource_file(relative_path: str) -> Path:
 def register_file_search_tools(mcp):
     """Register secure file-search and file-reading MCP tools."""
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        )
+    )
     def search_files(query: str, max_results: int = 10) -> str:
         """
         Search for a keyword or phrase inside project resource files.
@@ -104,7 +118,9 @@ def register_file_search_tools(mcp):
             raise ValueError("Search query cannot be empty.")
 
         if len(query) > 200:
-            raise ValueError("Search query cannot exceed 200 characters.")
+            raise ValueError(
+                "Search query cannot exceed 200 characters."
+            )
 
         if not 1 <= max_results <= 50:
             raise ValueError("max_results must be between 1 and 50.")
@@ -181,9 +197,20 @@ def register_file_search_tools(mcp):
             )
         }
 
-        return json.dumps(response, indent=2, ensure_ascii=False)
+        return json.dumps(
+            response,
+            indent=2,
+            ensure_ascii=False
+        )
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        )
+    )
     def read_file(file_path: str) -> str:
         """
         Read the complete contents of a supported text file.

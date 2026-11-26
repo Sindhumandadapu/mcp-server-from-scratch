@@ -5,6 +5,7 @@ import re
 from urllib.parse import urlsplit
 
 import httpx
+from mcp.types import ToolAnnotations
 
 
 # ---------------------------------------------------------
@@ -164,9 +165,7 @@ def validate_api_url(url: str) -> str:
 # ---------------------------------------------------------
 
 def weather_description(code: int) -> str:
-    """
-    Convert WMO weather codes into readable descriptions.
-    """
+    """Convert WMO weather codes into readable descriptions."""
 
     descriptions = {
         0: "Clear sky",
@@ -203,15 +202,20 @@ def weather_description(code: int) -> str:
 # ---------------------------------------------------------
 
 def register_api_tools(mcp):
-    """
-    Register external API tools with the MCP server.
-    """
+    """Register external API tools with the MCP server."""
 
     # -----------------------------------------------------
     # TOOL 1: WEATHER API
     # -----------------------------------------------------
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     async def get_weather(
         city: str,
         country_code: str = "",
@@ -348,7 +352,14 @@ def register_api_tools(mcp):
     # TOOL 2: CURRENCY CONVERSION API
     # -----------------------------------------------------
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     async def convert_currency(
         amount: float,
         from_currency: str,
@@ -457,7 +468,14 @@ def register_api_tools(mcp):
     # TOOL 3: CONTROLLED GENERIC API REQUEST
     # -----------------------------------------------------
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     async def make_api_request(url: str) -> str:
         """
         Make a controlled GET request to an approved public API.
@@ -480,5 +498,3 @@ def register_api_tools(mcp):
             },
             indent=2,
         )
-
-    # Three tools are registered.

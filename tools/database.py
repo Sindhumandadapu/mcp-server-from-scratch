@@ -4,6 +4,7 @@ import re
 import sqlite3
 
 from database.setup import DATABASE_PATH
+from mcp.types import ToolAnnotations
 
 
 def get_connection(read_only=True):
@@ -27,7 +28,14 @@ def get_connection(read_only=True):
 def register_database_tools(mcp):
     """Register database tools with the MCP server."""
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        )
+    )
     def list_tables() -> str:
         """List all available user tables in the database."""
 
@@ -47,7 +55,14 @@ def register_database_tools(mcp):
             "count": len(tables)
         }, indent=2)
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        )
+    )
     def get_table_schema(table_name: str) -> str:
         """Get column names and data types for a database table."""
 
@@ -65,7 +80,7 @@ def register_database_tools(mcp):
             if not exists:
                 raise ValueError(f"Table '{table_name}' does not exist.")
 
-            # The identifier is safe after the strict validation above.
+            # Identifier is safe after strict validation.
             quoted_name = '"' + table_name + '"'
 
             columns = connection.execute(
@@ -87,7 +102,14 @@ def register_database_tools(mcp):
             "columns": schema
         }, indent=2)
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        )
+    )
     def query_database(
         sql: str,
         max_rows: int = 50
@@ -106,9 +128,6 @@ def register_database_tools(mcp):
 
         if len(sql) > 5000:
             raise ValueError("SQL query is too long.")
-
-        if not 1 <= max_rows <= 100:
-            raise ValueError("max_rows must be between 1 and 100.")
 
         first_keyword = sql.split(None, 1)[0].upper()
 
