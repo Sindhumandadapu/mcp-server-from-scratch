@@ -1,4 +1,5 @@
 # MCP Server From Scratch
+[![M8ven Score](https://m8ven.ai/badge/mcp/sindhumandadapu-mcp-server-from-scratch-f1w27z?v=f672b88b9701d08dcb30d36f8767ce23)](https://m8ven.ai/mcp/sindhumandadapu-mcp-server-from-scratch-f1w27z?s=readme)
 
 A custom **Model Context Protocol (MCP) server** built from scratch using Python, exposing multiple tools that an AI agent can discover and execute. The project integrates MCP tools with an AI agent powered by LangChain and Groq, along with conversational memory, API integrations, database operations, file handling, and a React frontend.
 
